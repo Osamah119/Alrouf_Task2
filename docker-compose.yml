@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  quotation-service:
+    build: .
+    container_name: quotation-service
+    ports:
+      - "8000:8000"
+    environment:
+      # LLM Configuration / تكوين نموذج اللغة
+      - USE_MOCK_LLM=true
+      # - OPENAI_API_KEY=sk-your-openai-api-key-here  # Uncomment and add your API key / ألغِ التعليق وأضف مفتاح API الخاص بك
+      
+      # Business Configuration / التكوين التجاري
+      - DEFAULT_CURRENCY=SAR
+      - DEFAULT_MARGIN_PCT=0.0
+    
+    restart: unless-stopped
+    
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.quotation.rule=Host(`quotation.localhost`)"
+      - "traefik.http.services.quotation.loadbalancer.server.port=8000"
+
+# Optional: Add Traefik for reverse proxy / اختياري: إضافة Traefik للوكيل العكسي
+# Uncomment the following section if you want to use Traefik / ألغِ التعليق عن القسم التالي إذا كنت تريد استخدام Traefik
+
+# networks:
+#   default:
+#     name: quotation-network
+
+# volumes:
+#   quotation_data:
+#     driver: local
